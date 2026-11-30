@@ -100,6 +100,12 @@ h1,h2,h3{font-family:var(--disp);font-weight:400;margin:0;text-wrap:balance;lett
 .cold18{display:grid;grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:6px;margin-top:8px}
 .cold18 span{height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:13px;background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
 .cold18 span.on{background:#eaf3ff;color:#1c4180;box-shadow:none;font-weight:600}
+.searchbox{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:22px 0 6px}
+.searchbox input{flex:1;min-width:220px;background:var(--panel);color:var(--fg);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;font:inherit}
+.searchbox input:focus-visible{outline:3px solid var(--ember);outline-offset:2px}
+.sres-meta{font-size:13px;color:var(--muted);margin:6px 2px}
+mark{background:color-mix(in srgb,var(--gold) 45%,transparent);color:inherit;border-radius:3px;padding:0 1px}
+.qrow .t{white-space:normal;overflow:visible;text-overflow:clip;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 /* chapter page */
 .crumb{display:flex;gap:8px;align-items:center;margin:6px 0 14px;color:var(--muted);font-size:14px}
 .crumb button{background:none;border:0;color:var(--ice);padding:0}
@@ -222,6 +228,7 @@ details.rv .in{padding:4px 14px 14px;border-top:1px solid var(--line)}
     <span class="spacer"></span>
     <span class="chip" title="Points earned. One point is one meter climbed."><span aria-hidden="true">▲</span><b id="pts">0</b> m · <span id="rank">Snow Bunny</span></span>
     <span class="chip" title="Current streak of correct answers"><span aria-hidden="true">🔥</span><b id="stk">0</b></span>
+    <button class="nbtn" id="searchbtn">Search</button>
     <button class="nbtn" id="libbtn">Method cards</button>
     <button class="nbtn" id="theme" aria-label="Switch between night and day">Day / Night</button>
   </div>
@@ -679,6 +686,23 @@ E('hw13-9b',13,3,`Same car dealership (P = $1,000; with probability 50e the sale
  `With e = b/500, E[Q] = 5 + 250e = 5 + 0.5b. Profit = (1,000 − b)(5 + 0.5b) = 5,000 + 495b − 0.5b². FOC: 495 − b = 0, so <b>b = 495</b>, the official answer.`);
 /* normalize */
 QS.forEach(q=>{q.opts=q.opts.slice(0,6)});
+
+/* context for questions that continue an earlier problem, so each one stands alone */
+const CTX={
+ 'c12-14':`Consumers have utility u(I) = √I and income $200. The cost of going to the doctor is $120, and the cost of going to the gym is $6. If the consumer goes to the gym, the probability of getting sick is 10%; if he does not go to the gym, 90%. When sick, the consumer must go to the doctor. The insurance plan has a premium of $12 and a co-pay of $15 (the consumer pays $15 if he goes to the doctor). Going to the gym and buying the plan gives E[U] ≈ 13.4.`,
+ 'c12-16':`Consumers have utility u(I) = √I and income $200. The cost of going to the doctor is $120, and the cost of going to the gym is $20. If the consumer goes to the gym, the probability of getting sick is 10%; if he does not go to the gym, 90%. When sick, the consumer must go to the doctor. The insurance plan has a premium of $12 and a co-pay of $15. Going to the gym and buying the plan gives E[U] ≈ 12.9.`,
+ 'c13-2':`A firm sells its output at a price p = 20 per unit. The production function is q = 2h, where h is the number of hours worked. The worker's cost of effort is c = h². In the benchmark the owner works alone and chooses h = 20.`,
+ 'c13-14':`Eye-Kya is a new furniture company. It hires workers to produce chairs. Each worker produces Q = 4e chairs, where e is his effort. The worker's personal cost of effort is e²/4. The worker receives a payment b for each chair produced, his utility equals his income minus his effort cost, and he chooses the effort that maximizes his utility: e* = 8b.`,
+ 'c13-16':`Eye-Kya hires workers to produce chairs according to Q = 2e. The worker's personal cost of exerting effort is e²/2. The worker receives a payment b for each chair produced, his utility equals his income minus his effort cost, and he chooses the effort that maximizes his utility: e* = 2b.`,
+ 'hw12-7b':`A consumer has income I = $100 and utility u(I) = √I. If he gets sick he must go to the doctor, which costs $75. If he goes to the gym (cost $10) he gets sick with probability 10%; if he does not go to the gym, with probability 90%. He has no insurance.`,
+ 'hw12-7c':`A consumer has income I = $100 and utility u(I) = √I. If he gets sick he must go to the doctor, which costs $75. If he goes to the gym (cost $10) he gets sick with probability 10%; if he does not go to the gym, with probability 90%.`,
+ 'hw12-7d':`A consumer has income I = $100 and utility u(I) = √I. If he gets sick he must go to the doctor, which costs $75. If he goes to the gym (cost $10) he gets sick with probability 10%; if he does not go, with probability 90%. An insurance company offers full insurance for a premium p = 7.5 paid upfront; if he gets sick the insurer pays the doctor in full.`,
+ 'hw12-8':`A consumer has income I = $100 and utility u(I) = √I. If he gets sick he must go to the doctor, which costs $75. If he goes to the gym (cost $10) he gets sick with probability 10%; if he does not go, with probability 90%. The insurer now offers a plan with a premium p = 7.5 paid upfront. If he gets sick the insurer fully pays for the doctor, but he must pay $13 to the insurer (the copay).`,
+ 'hw12-10':`There are two types of workers: Group A (high skill) and Group B (low skill). Variable y is the number of years of education. The cost of education is C<sub>A</sub>(y) = $10y for Group A and C<sub>B</sub>(y) = $16y for Group B. The worker's skill is private information; firms can observe years of education but not skill. Workers choose either to go to school for y = 2 years and obtain the higher wage, or not to go to school (y = 0) and obtain the lower wage.`,
+ 'hw13-10b':`A factory employs 50 workers who produce handcrafted toys. Each worker can produce 5 toys in one hour and is free to choose how many hours h to work. For each worker, the effort cost of working is 5h². The factory pays each worker a bonus b for each toy produced, and each worker's utility equals income minus effort cost. The factory sells each toy at a price P = 20 and also pays a material cost of 0.002Q², where Q is the total quantity produced by all workers. The factory's optimal bonus is b = 8.`,
+ 'hw13-9b':`A car dealership sells each car at P = $1,000. If the salesperson chooses effort e, then with probability 50e she sells 10 cars and with probability 1 − 50e she sells only 5 cars. Her effort cost is C = 62,500e². The manager pays her a bonus b for each car sold, and she chooses the effort that maximizes her expected income minus effort cost.`
+};
+QS.forEach(q=>{if(CTX[q.id])q.given=CTX[q.id]});
 /* provenance: where each question comes from */
 const SRCRULES=[[/^m4-/,q=>'Midterm 4 review deck, Q'+q.ramos],[/^c(11|12|13)-/,q=>'Sample Questions Ch '+q.ch],[/^hw(11|12|13)/,q=>'Homework Ch '+q.ch],[/^(rg|opec|sk|tr|pv|rp|cp|ed)-/,()=>'Lecture poll: Dynamic Games'],[/^(rv|car)-/,()=>'Review session slides'],[/^ic-(6|12|19)$/,()=>'Review session slides'],[/^ic-/,()=>'Lecture poll: Incentives and Contracts'],[/^(s12|gym)-/,()=>'Lecture poll: Asymmetric Information']];
 const CONVERTED=new Set(['hw11-1','hw11-4','hw11-6','hw11-7','hw11-8','hw11-10a','hw11-10b','hw12-6a','hw12-6b','hw12-6c','hw12-6d','hw12-6e','hw12-6f','hw12-7a','hw12-7b','hw12-7c','hw12-7d','hw12-8','hw12-9','hw12-10','hw13-1a','hw13-3','hw13-4','hw13-5','hw13-6','hw13-7','hw13-8','hw13-9','hw13-9b','hw13-10','hw13-10b']);
@@ -705,6 +729,25 @@ function mountains(){return `<svg class="mtn" viewBox="0 0 800 130" preserveAspe
  <path d="M0 130V110l60-28 50 24 70-36 70 42 90-26 70 16 90-32 70 32 70-22 80 30V130Z" fill="var(--m3)"/>
  <g fill="var(--m3)" opacity=".9"><path d="M60 130l12-36 12 36zM96 130l10-28 10 28zM690 130l12-40 12 40zM726 130l10-30 10 30zM380 130l12-32 12 32z"/></g></svg>`}
 
+function plain(h){return h.replace(/<[^>]+>/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').replace(/&[a-z#0-9]+;/g,' ').replace(/\s+/g,' ').trim()}
+let IDX=null;
+function buildIdx(){if(!IDX)IDX=QS.map(q=>({q,t:plain([q.q,q.opts.join(' '),q.why,q.given||'',q.src,'ch '+q.ch,q.ramos?'review deck q'+q.ramos:''].join(' ')).toLowerCase()}));return IDX}
+function esc(t){return t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
+function wireSearch(){
+  const inp=$('#qsearch'),box=$('#sres');if(!inp)return;
+  const run_=()=>{
+    const raw=inp.value.trim().toLowerCase();
+    if(!raw){box.innerHTML='';return}
+    const words=raw.split(/\s+/).filter(Boolean);
+    const hits=buildIdx().filter(r=>words.every(w=>r.t.includes(w)));
+    const shown=hits.slice(0,60);
+    const hl=t=>{let o=esc(t);words.forEach(w=>{o=o.replace(new RegExp('('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig'),'<mark>$1</mark>')});return o};
+    box.innerHTML=`<div class="sres-meta">${hits.length} question${hits.length===1?'':'s'} match${hits.length===1?'es':''} &ldquo;${esc(inp.value.trim())}&rdquo;${hits.length>60?' (showing the first 60)':''}</div><div class="qlist">${shown.map(r=>`<button class="qrow" data-sid="${r.q.id}"><span class="dot l${r.q.lvl}"></span><span class="t">${r.q.ramos?'<b style="color:var(--gold)">Deck #'+r.q.ramos+'</b> · ':''}Ch ${r.q.ch} · ${hl(plain(r.q.q).slice(0,170))}</span><span class="st">${esc(r.q.src)}</span></button>`).join('')}</div>`;
+    box._hits=shown.map(r=>r.q.id);
+  };
+  inp.addEventListener('input',run_);
+  box.addEventListener('click',e=>{const b=e.target.closest('[data-sid]');if(!b)return;const ids=box._hits||[];go(()=>startRun({title:'Search: '+inp.value.trim(),list:ids,start:ids.indexOf(b.dataset.sid)}))});
+}
 function home(){
   run=null;
   const hasDeck=QS.some(q=>q.ramos);
@@ -723,6 +766,7 @@ function home(){
     <div class="cta"><button class="btn" id="mock">Start the mock midterm (24 Qs)</button><button class="btn ghost" id="mixed">Mixed descent</button></div>
     ${mountains()}
   </section>
+  <div class="searchbox"><label for="qsearch" style="position:absolute;left:-9999px">Search all questions</label><input id="qsearch" type="search" placeholder="Search all ${QS.length} questions by word, e.g. Stackelberg, co-pay, warranty, pirates" autocomplete="off"></div><div id="sres"></div>
   <div class="sec-h"><h2>Trail map</h2><small>Pick a chapter. Each one runs green to black.</small></div>
   <div class="grid">${CHKEYS.map(card).join('')}</div>
   <div class="sec-h"><h2>Lodge activities</h2><small>Ways to train, not just practice</small></div>
@@ -741,6 +785,7 @@ function home(){
     if(t.id==='mixed'||t.id==='mixed2')return go(()=>startRun({title:'Mixed descent',list:shuf(QS.map(q=>q.id))}));
     if(t.id==='fire'&&!t.disabled)return go(()=>startRun({title:'Fireside review',list:shuf(QS.filter(q=>{const s=S.stats[q.id];return s&&s.n>0&&s.s===0}).map(q=>q.id))}));
   };
+  wireSearch();
 }
 
 let filt={lv:0,ramos:false};
@@ -777,9 +822,9 @@ function chapter(ch){
 
 /* ---------- run (practice with instant feedback) ---------- */
 function startRun(o){run={mode:'practice',title:o.title,list:o.list,i:o.start||0,hints:3,done:0,right:0,res:{},ch:o.ch,cold:!!o.cold};streak=0;hud();showQ()}
+function givenHtml(q){return q.given?`<div class="given"><b>Context.</b> ${q.given}</div>`:''}
 function figHtml(q){
   let h='';
-  if(q.given)h+=`<div class="given">${q.given}</div>`;
   if(q.fig){
     if(typeof q.fig==='string'){h+=`<div class="fig">${F[q.fig]()}</div>`}
     else if(q.fig.t==='mx')h+=`<div class="fig">${renderMx(q.fig)}</div>`;
@@ -793,7 +838,7 @@ function showQ(){
   app.innerHTML=`<div class="crumb"><button id="b">Leave run</button><span>/</span><span>${run.title}</span></div>
   <div class="qwrap"><div class="qbar"><span class="mono" style="font-size:13px">${run.i+1} / ${run.list.length}</span><div class="prog"><i style="width:${pct}%"></i><em style="left:${pct}%">⛷</em></div><span class="chip">Hot cocoa hints: <b id="hn">${run.hints}</b></span></div>
   <article class="qcard" id="card"><div class="tags"><span class="run"><span class="dot l${q.lvl}"></span>${LV[q.lvl][0]} · ${LV[q.lvl][1]}</span><span class="tag">Ch ${q.ch}</span>${q.ramos?`<span class="tag ramos">Review deck #${q.ramos}</span>`:`<span class="tag">${q.src}</span>`}${q.conv?'<span class="tag">his fill-in, made multiple choice</span>':''}</div>
-  <div class="qtext"><p>${q.q}</p></div>${figHtml(q)}
+  ${givenHtml(q)}<div class="qtext"><p>${q.q}</p></div>${figHtml(q)}
   <ol class="opts">${q.opts.map((o,i)=>`<li><button class="opt" data-i="${i}"><span class="L">${LET[i]}</span><span class="tx">${o}</span></button></li>`).join('')}</ol>
   <div id="fb"></div>
   <div class="actions"><button class="btn sec" id="hint">Use a hint</button><span class="spc"></span><button class="btn" id="next" hidden>Next</button></div></article></div>`;
@@ -839,7 +884,7 @@ function finish(){
   };
 }
 function rv(q,mine){
-  return `<details class="rv"><summary><span class="dot l${q.lvl}"></span><span style="flex:1;min-width:0;font-size:14px">${q.ramos?'<b style="color:var(--gold)">Deck #'+q.ramos+'</b> · ':''}Ch ${q.ch} · ${q.q.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').slice(0,110)}…</span>${mine!==undefined?`<span class="st ${mine===q.a?'ok':'bad'}">${mine===q.a?'✓':(mine==null?'—':'✗')}</span>`:''}</summary><div class="in"><div class="qtext"><p>${q.q}</p></div>${figHtmlStatic(q)}<ol class="opts">${q.opts.map((o,i)=>`<li><div class="opt ${i===q.a?'good':(i===mine?'bad':'')}"><span class="L">${LET[i]}</span><span class="tx">${o}</span></div></li>`).join('')}</ol><div class="fb"><div>${q.why}</div></div></div></details>`;
+  return `<details class="rv"><summary><span class="dot l${q.lvl}"></span><span style="flex:1;min-width:0;font-size:14px">${q.ramos?'<b style="color:var(--gold)">Deck #'+q.ramos+'</b> · ':''}Ch ${q.ch} · ${q.q.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').slice(0,110)}…</span>${mine!==undefined?`<span class="st ${mine===q.a?'ok':'bad'}">${mine===q.a?'✓':(mine==null?'—':'✗')}</span>`:''}</summary><div class="in">${givenHtml(q)}<div class="qtext"><p>${q.q}</p></div>${figHtmlStatic(q)}<ol class="opts">${q.opts.map((o,i)=>`<li><div class="opt ${i===q.a?'good':(i===mine?'bad':'')}"><span class="L">${LET[i]}</span><span class="tx">${o}</span></div></li>`).join('')}</ol><div class="fb"><div>${q.why}</div></div></div></details>`;
 }
 function figHtmlStatic(q){return figHtml(q)}
 
@@ -864,7 +909,7 @@ function showMock(){
   app.innerHTML=`<div class="crumb"><button id="b">Quit exam</button><span>/</span><span>Mock midterm</span></div>
   <div class="qwrap"><div class="qbar"><span class="mono">Question ${run.i+1} of ${n}</span><div class="prog"><i style="width:${answered/n*100}%"></i></div><span class="chip mono" id="clk">0:00</span><span class="chip">${answered}/${n} answered</span></div>
   <article class="qcard"><div class="tags"><span class="tag">Question ${run.i+1}</span>${run.flag[q.id]?'<span class="tag" style="color:var(--ember);border-color:var(--ember)">Flagged</span>':''}</div>
-  <div class="qtext"><p>${q.q}</p></div>${figHtml(q)}
+  ${givenHtml(q)}<div class="qtext"><p>${q.q}</p></div>${figHtml(q)}
   <ol class="opts">${q.opts.map((o,i)=>`<li><button class="opt ${run.ans[q.id]===i?'sel':''}" data-i="${i}"><span class="L">${LET[i]}</span><span class="tx">${o}</span></button></li>`).join('')}</ol>
   <div class="actions"><button class="btn sec" id="prev" ${run.i?'':'disabled'}>Back</button><button class="btn sec" id="flag">${run.flag[q.id]?'Unflag':'Flag for later'}</button><span class="spc"></span>${run.i<n-1?'<button class="btn" id="nx">Next</button>':'<button class="btn" id="fin">Finish exam</button>'}</div></article>
   <div><div class="meta" style="margin-bottom:6px"><span>Jump to a question</span><span>blue = answered · dot = flagged</span></div><div class="navgrid">${run.list.map((id,i)=>`<button data-j="${i}" class="${run.ans[id]!==undefined?'ans':''} ${i===run.i?'cur':''} ${run.flag[id]?'flag':''}">${i+1}</button>`).join('')}</div></div></div>`;
@@ -936,6 +981,7 @@ function library(){
 /* ---------- chrome ---------- */
 $('#home').onclick=()=>go(home);
 $('#libbtn').onclick=()=>go(library);
+$('#searchbtn').onclick=()=>{go(home);const i=$('#qsearch');if(i)i.focus()};
 function applyTheme(t){if(t)document.documentElement.setAttribute('data-theme',t);else document.documentElement.removeAttribute('data-theme')}
 applyTheme(S.theme);
 $('#theme').onclick=()=>{const cur=document.documentElement.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');S.theme=cur==='dark'?'light':'dark';applyTheme(S.theme);save()};
