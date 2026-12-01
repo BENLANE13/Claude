@@ -1,0 +1,79 @@
+<title>Midterm 4 Note Sheet</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rozha+One&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* One long note page. A sticky unit bar on top, each unit a two-column set of short blocks. */
+:root{
+  --bg:#e8f1fc; --panel:#ffffff; --panel2:#edf3fb; --line:#c3d6ee;
+  --fg:#0e2240; --muted:#4e6280; --accent:#1f6fe0; --accent-ink:#ffffff;
+  --sign1:#2f64b8; --sign2:#1c4180; --sign-ink:#eaf3ff; --gold:#946400;
+  --disp:'Rozha One',Georgia,serif; --body:'Figtree','Helvetica Neue',Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#07111e; --panel:#11253f; --panel2:#193152; --line:#2a4a7c;
+    --fg:#e8f2ff; --muted:#9db5d6; --accent:#4da3ff; --accent-ink:#04152b;
+    --sign1:#336cc4; --sign2:#1e4382; --sign-ink:#eaf3ff; --gold:#ffd166; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#07111e; --panel:#11253f; --panel2:#193152; --line:#2a4a7c;
+  --fg:#e8f2ff; --muted:#9db5d6; --accent:#4da3ff; --accent-ink:#04152b;
+  --sign1:#336cc4; --sign2:#1e4382; --sign-ink:#eaf3ff; --gold:#ffd166; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.55;
+  padding-block:0 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1040px;margin:0 auto}
+a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+h1,h2,h3{font-family:var(--disp);font-weight:400;margin:0;text-wrap:balance;line-height:1.15}
+.head{padding:22px 0 10px;display:grid;gap:10px}
+.sign{display:inline-block;justify-self:start;position:relative;font-family:var(--disp);font-size:18px;color:var(--sign-ink);padding:6px 14px 7px;border-radius:5px;background:linear-gradient(180deg,var(--sign1),var(--sign2));box-shadow:inset 0 0 0 2px rgba(255,255,255,.28),0 3px 0 rgba(0,20,60,.45)}
+.head h1{font-size:clamp(30px,5.5vw,48px)}
+.exam{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:15px}
+.exam b{font-weight:700}
+.prov{margin:10px 0 0;padding-left:20px;font-size:14px;color:var(--muted)}
+.prov li{margin:3px 0}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;gap:10px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line);margin-top:12px}
+.bar a{display:flex;flex-direction:column;text-decoration:none;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 14px;font-weight:600;font-size:15px;min-width:0}
+.bar a span{font-weight:400;font-size:12px;color:var(--muted)}
+.bar a:hover{border-color:var(--accent)}
+.unit{margin-top:30px;scroll-margin-top:90px}
+.uh{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.num{display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:50%;font-family:var(--disp);font-size:20px;color:#fff;background:linear-gradient(180deg,var(--sign1),var(--sign2));box-shadow:inset 0 0 0 3px rgba(255,255,255,.25);flex:none}
+.uh h2{font-size:clamp(24px,4.5vw,34px)}
+.cols{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));align-items:start}
+.blk{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-width:0}
+.blk h3{font-size:19px;margin-bottom:8px;color:var(--fg)}
+.blk ul{margin:0;padding-left:20px}
+.blk li{margin:5px 0;overflow-wrap:anywhere}
+.blk li ul{margin-top:4px;list-style:circle}
+.note{font-size:13px;color:var(--muted);margin-top:26px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+
+<div class="wrap">
+  <header class="head">
+    <span class="sign">Chalet 351</span>
+    <h1>Midterm 4 Note Sheet</h1>
+    <div class="exam"><b>The exam.</b> %%EXAM%%
+      <div style="margin-top:10px"><b>Formulas the exam gives you:</b></div>
+      <ul class="prov">%%PROV%%</ul>
+    </div>
+  </header>
+  <nav class="bar" aria-label="Units">%%NAV%%</nav>
+  %%BODY%%
+  <p class="note">Built from the week 12, 13 and 14 notes, cut down to what the review questions, sample questions and homework actually ask. Examples are left out on purpose.</p>
+</div>
+<script>
+document.querySelectorAll('[data-go]').forEach(function(a){
+  a.addEventListener('click',function(e){
+    e.preventDefault();
+    var t=document.getElementById(a.getAttribute('data-go'));
+    if(t)t.scrollIntoView({behavior:'smooth',block:'start'});
+  });
+});
+</script>
