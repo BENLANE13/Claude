@@ -767,8 +767,8 @@ function home(){
   <section class="hero">
     <div class="kick">ECON 351 · Microeconomics for Business · Midterm 4</div>
     <h1>Your lodge for Midterm 4</h1>
-    <p>${CHKEYS.length} chapters and ${QS.length} multiple-choice questions, every one taken from Professor Ramos' own files. Each question shows where it came from. The real exam is 24 multiple-choice questions mixing easy, medium and hard, so the mock exam does the same.</p>
-    <div class="cta"><button class="btn" id="mock">Start the mock midterm (24 Qs)</button><button class="btn ghost" id="mixed">Mixed descent</button></div>
+    <p>${CHKEYS.length} chapters and ${QS.length} multiple-choice questions, every one taken from Professor Ramos' own files. Each question shows where it came from. The real exam has 25 multiple-choice questions: about 11 on Chapter 11 and 7 each on Chapters 12 and 13, about half with calculations. The mock exam copies that mix.</p>
+    <div class="cta"><button class="btn" id="mock">Start the mock midterm (25 Qs)</button><button class="btn ghost" id="mixed">Mixed descent</button></div>
     ${mountains()}
   </section>
   <div class="searchbox"><label for="qsearch" style="position:absolute;left:-9999px">Search all questions</label><input id="qsearch" type="search" placeholder="Search all ${QS.length} questions by word, e.g. Stackelberg, co-pay, warranty, pirates" autocomplete="off"></div><div id="sres"></div>
@@ -776,7 +776,7 @@ function home(){
   <div class="grid">${CHKEYS.map(card).join('')}</div>
   <div class="sec-h"><h2>Lodge activities</h2><small>Ways to train, not just practice</small></div>
   <div class="special">
-    <button class="tile ice" id="mock2"><h3>Mock midterm</h3><p>24 multiple-choice questions mixing easy, medium and hard, across all three chapters. No feedback until you finish, like the real thing.</p></button>
+    <button class="tile ice" id="mock2"><h3>Mock midterm</h3><p>25 multiple-choice questions like the real exam: 11 on Chapter 11, 7 on Chapter 12, 7 on Chapter 13, about half with calculations. No feedback until you finish.</p></button>
     <button class="tile" id="mixed2"><h3>Mixed descent</h3><p>Every chapter shuffled together, as the exam will be. Open-ended; stop whenever.</p></button>
     <button class="tile" id="fire" ${missed?'':'disabled style="opacity:.55"'}><h3>Fireside review</h3><p>${missed?`${missed} question${missed>1?'s':''} you missed last time. Warm them up again.`:'Questions you miss land here. Nothing missed yet.'}</p></button>
     ${hasDeck?`<button class="tile fire" id="deck"><h3>Professor's review deck</h3><p>${deck.length} questions from the Midterm 4 review deck, word for word, with feedback after each one.</p><div class="cold18">${deck.map(q=>`<span class="${(S.stats[q.id]||{}).s>=2?'on':''}">${q.ramos}</span>`).join('')}</div></button><button class="tile ice" id="deckexam"><h3>Review deck as an exam</h3><p>The same ${deck.length} questions in a timed exam: no feedback until you finish.</p></button>`:''}
@@ -898,12 +898,15 @@ function pick(pool,n,used){const out=[];for(const q of shuf(pool)){if(out.length
 function startMock(fixed){
   if(Array.isArray(fixed)){run={mode:'mock',title:'Review deck exam',list:fixed.slice(),i:0,ans:{},flag:{},t0:Date.now()};streak=0;hud();return showMock()}
   const used=new Set(),sel=[];
-  const plan={1:[3,2,3],2:[3,4,3],3:[2,2,2]};
-  for(const l of [1,2,3])CHKEYS.forEach((ch,i)=>{
-    const n=plan[l][i];
-    let got=pick(QS.filter(q=>q.lvl===l&&q.ch===ch),n,used);
-    if(got.length<n)got=got.concat(pick(QS.filter(q=>q.lvl===l),n-got.length,used));
-    sel.push(...got);
+  const isCalc=q=>/\d\s*[×+−*\/=]\s*\d|=\s*[−-]?\d/.test(plain(q.why));
+  /* the real exam: 11 questions on Ch 11, 7 on Ch 12, 7 on Ch 13; about half need calculations */
+  const slots=[];
+  [[11,6,5],[12,3,4],[13,4,3]].forEach(([ch,nc,nk])=>{for(let k=0;k<nc;k++)slots.push({ch,calc:true});for(let k=0;k<nk;k++)slots.push({ch,calc:false})});
+  const levels=shuf([1,1,1,1,...Array(10).fill(2),...Array(11).fill(3)]);
+  slots.forEach((sl,k)=>{
+    const L=levels[k];
+    const tries=[q=>q.ch===sl.ch&&isCalc(q)===sl.calc&&q.lvl===L,q=>q.ch===sl.ch&&isCalc(q)===sl.calc,q=>q.ch===sl.ch&&q.lvl===L,q=>q.ch===sl.ch];
+    for(const f of tries){const got=pick(QS.filter(f),1,used);if(got.length){sel.push(...got);break}}
   });
   const list=shuf(sel).map(q=>q.id);
   run={mode:'mock',title:'Mock midterm',list,i:0,ans:{},flag:{},t0:Date.now()};streak=0;hud();showMock();
@@ -971,7 +974,7 @@ function library(){
    <div class="card"><h3>Incentive compatibility</h3><ul><li>Certain outcomes: w<sub>H</sub> − w<sub>L</sub> ≥ effort cost.</li><li>Probabilistic: w<sub>H</sub> − w<sub>L</sub> ≥ cost / (increase in probability of high revenue).</li><li>Share of revenue x: x × E[rev | high] − cost ≥ x × E[rev | low].</li></ul></div>
    <div class="card"><h3>Risk of bankruptcy and fines</h3><ul><li>If the bonus is paid with probability π, multiply it by π in the agent's utility.</li><li>Fine F after an accident: firm compares −cost − p<sub>high</sub>F with −p<sub>low</sub>F. Minimum F makes them equal.</li><li>Continuous safety s: maximize −(1 − s)F − s², so s = F/2.</li></ul></div>
    <div class="card"><h3>Efficiency wage</h3><p style="margin:0;font-size:15px">A wage above the market-clearing level makes losing the job costly, so workers do not shirk. The price is some unemployment.</p></div>
-   <div class="card"><h3>Formula sheet (printed in the exam booklet)</h3><ul style="list-style:none;padding:0;font-size:14px"><li class="fx">d(c + ax<sup>b</sup>)/dx = abx<sup>b−1</sup></li><li class="fx">Product rule: (fg)′ = f′g + fg′</li><li class="fx">Chain rule: h′(x) = f′(g(x))g′(x)</li><li class="fx">Lerner index L = (p − MC)/p</li><li class="fx">MS<sub>1</sub> = Q<sub>1</sub>/(Q<sub>1</sub> + Q<sub>2</sub>)</li><li class="fx">A payment x next period is worth x/(1 + r) today</li><li class="fx">PV of x every period from next period on = x/r</li><li class="fx">E[x] = p<sub>1</sub>x<sub>1</sub> + … + p<sub>n</sub>x<sub>n</sub></li><li class="fx">E[u(x)] = p<sub>1</sub>u(x<sub>1</sub>) + … + p<sub>n</sub>u(x<sub>n</sub>)</li><li class="fx">E[Profit] = E[Revenue − Cost]</li></ul><p style="margin:8px 0 0;font-size:14px">The exam is closed book with 24 multiple-choice questions, 100/24 points each.</p></div>
+   <div class="card"><h3>Formula sheet (printed in the exam booklet)</h3><ul style="list-style:none;padding:0;font-size:14px"><li class="fx">d(c + ax<sup>b</sup>)/dx = abx<sup>b−1</sup></li><li class="fx">Product rule: (fg)′ = f′g + fg′</li><li class="fx">Chain rule: h′(x) = f′(g(x))g′(x)</li><li class="fx">Lerner index L = (p − MC)/p</li><li class="fx">MS<sub>1</sub> = Q<sub>1</sub>/(Q<sub>1</sub> + Q<sub>2</sub>)</li><li class="fx">A payment x next period is worth x/(1 + r) today</li><li class="fx">PV of x every period from next period on = x/r</li><li class="fx">E[x] = p<sub>1</sub>x<sub>1</sub> + … + p<sub>n</sub>x<sub>n</sub></li><li class="fx">E[u(x)] = p<sub>1</sub>u(x<sub>1</sub>) + … + p<sub>n</sub>u(x<sub>n</sub>)</li><li class="fx">E[Profit] = E[Revenue − Cost]</li></ul><p style="margin:8px 0 0;font-size:14px">Midterm 4 has 25 multiple-choice questions: about 11 on Chapter 11 and 7 each on Chapters 12 and 13. About half involve calculations; the rest need lighter math or are conceptual. It is closed book and formulas are provided.</p></div>
    <div class="card"><h3>Present value and discounting</h3><ol><li>A payment x one period from now is worth x/(1 + r) today.</li><li>Forever, starting next period: PV = x/r.</li><li>Compare two actions by adding today's payment to the PV of later payments.</li><li>Uncertain ending with continuation probability δ: δ = 1/(1 + r), so r = (1 − δ)/δ.</li></ol></div>
    <div class="card"><h3>Pirates game (n pirates)</h3><ol><li>Start with the last two pirates: the second-to-last keeps everything (a tie is enough).</li><li>Each proposer needs just enough votes: majority, with ties passing.</li><li>He buys those votes with one coin each from the pirates who would get <b>0</b> in the next proposer's equilibrium.</li><li>Indifferent pirates vote against, so give them one coin, not zero.</li></ol><p style="margin:8px 0 0;font-size:14px">Six pirates, 15 coins: (13, 0, 1, 0, 1, 0).</p></div>
    <div class="card"><h3>Centipede and empty threats</h3><ul><li>Solve from the last node. Each mover takes if taking beats the value of continuing.</li><li>The game ends in period 1, however many periods there are.</li><li>A Nash equilibrium that relies on a threat the player would not carry out is not subgame perfect.</li><li>Number of strategies = product of the number of actions at each of the player's decision nodes.</li></ul></div>
